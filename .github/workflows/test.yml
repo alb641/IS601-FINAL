@@ -89,14 +89,14 @@ jobs:
       
       - uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
           
       - uses: docker/build-push-action@v5
         with:
           push: true
           tags: |
-            aliyahb4/is601-mod13:latest
-            aliyahb4/is601-mod13:${{ github.sha }}
+            aliyahb4/is601-mod14:latest
+            aliyahb4/is601-mod14:${{ github.sha }}
           platforms: linux/amd64,linux/arm64
           cache-to: type=inline,mode=max

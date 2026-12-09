@@ -1,10 +1,13 @@
-# IS601 Module 13 — FastAPI JWT Registration and Login
+
+# IS601 Module 14 — FastAPI Calculator BREAD Operations
 
 ## Project Overview
 
-Module 13 extends the FastAPI Calculator application by adding user registration and login functionality with JWT authentication. The application uses PostgreSQL to store user information and securely hashed passwords. Users can register through a browser interface, log in, and receive a JWT access token.
+Module 14 extends the FastAPI Calculator application by implementing full BREAD (Browse, Read, Edit, Add, Delete) functionality for authenticated users.
 
-This module builds on the existing database and authentication functionality from Module 12 by adding browser-based registration and login pages, client-side validation, and automated end-to-end testing.
+Building on the registration and JWT authentication functionality from Module 13, this module allows users to create and manage their own saved calculations through a browser-based interface.
+
+The application uses FastAPI, PostgreSQL, SQLAlchemy, and JWT authentication to ensure calculations are stored and accessed according to the logged-in user.
 
 ## Technologies Used
 
@@ -13,7 +16,7 @@ This module builds on the existing database and authentication functionality fro
 - Pydantic
 - JWT authentication
 - Password hashing with bcrypt
-- HTML and JavaScript
+- HTML, CSS, and JavaScript
 - Docker and Docker Compose
 - pytest and Playwright
 - GitHub Actions CI/CD
@@ -32,108 +35,152 @@ The registration form collects:
 - Username
 - Password
 
-Client-side validation checks that passwords contain at least six characters, an uppercase letter, a lowercase letter, and a number. The backend also validates registration data and securely hashes passwords before storing them in PostgreSQL.
+Client-side validation checks that passwords contain at least six characters, an uppercase letter, a lowercase letter, and a number.
 
-The registration API endpoint is 'POST /users/register'.
+The backend validates registration data and securely hashes passwords before storing them in PostgreSQL.
+
+API endpoint: 'POST /users/register'
 
 ### User Login
 
 Users can access the login page at '/login'.
 
-Users can log in using their username or email and password. Successful authentication returns a JWT access token, which the browser stores in local storage.
+Users authenticate using their username or email and password. Successful authentication returns a JWT access token, which the browser stores in local storage.
 
-The login API endpoint is 'POST /users/login'.
+API endpoint: 'POST /users/login'
 
 Incorrect login credentials return an HTTP 401 response.
 
-### Existing Calculator Functionality
+### Calculator Functionality
 
-The application retains its existing calculator functionality and calculation BREAD operations:
+The application retains its original calculator operations:
 
-- Add
-- Browse
-- Read
-- Edit
-- Delete
+- Addition
+- Subtraction
+- Multiplication
+- Division
+
+### Calculation BREAD Operations
+
+Authenticated users can manage their saved calculations through the browser interface.
+
+The application supports all five BREAD operations:
+
+- **Browse:** View the logged-in user's saved calculation history.
+- **Read:** Retrieve and display an individual calculation.
+- **Edit:** Update an existing calculation and recalculate its result.
+- **Add:** Create and save a new calculation.
+- **Delete:** Remove a saved calculation.
+
+The calculation interface includes number inputs, an operation selector, calculation history, and individual View, Edit, and Delete actions.
+
+Client-side validation prevents invalid numeric input and division by zero.
+
+### User-Specific Data Access
+
+Calculations are associated with the user who created them.
+
+The backend uses JWT authentication to identify the logged-in user and restricts calculation access to that user's records.
+
+Users cannot browse or retrieve another user's calculations through the protected API endpoints.
 
 ### PostgreSQL Persistence
 
-SQLAlchemy models manage user and calculation records, while PostgreSQL stores application data. Passwords are hashed rather than stored as plain text.
+SQLAlchemy models manage user and calculation records, while PostgreSQL stores application data.
+
+Calculation records include the input values, operation, result, creation timestamp, and associated user.
 
 ## Installation and Setup
 
 ### 1. Clone the Repository
 
-git clone https://github.com/alb641/IS601-MOD13.git
-cd IS601-MOD13
+git clone https://github.com/alb641/IS601-MOD14.git
+cd IS601-MOD14
 
 
 ### 2. Create a Virtual Environment
 
 On Windows PowerShell:
 
-```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-```
+
 
 ### 3. Install Dependencies
 
-```powershell
 pip install -r requirements.txt
-```
+
 
 ### 4. Configure Environment Variables
 
-Configure `DATABASE_URL`, `TEST_DATABASE_URL`, and `SECRET_KEY` for your local environment. Keep `.env` and all secret values out of version control.
+Configure the following environment variables:
+
+- `DATABASE_URL`
+- `TEST_DATABASE_URL`
+- `SECRET_KEY`
+
+Use a dedicated test database for automated testing. Keep '.env' and all secret values out of version control.
 
 ### 5. Start PostgreSQL
 
-```powershell
-docker compose up -d db
-```
+Start the PostgreSQL service using the Docker Compose configuration appropriate for your local environment.
+
+docker compose up -d
+
 
 ### 6. Start FastAPI
 
-```powershell
 python -m uvicorn main:app --reload
-```
 
-**Application:** http://127.0.0.1:8000
-
-**Registration:** http://127.0.0.1:8000/register
-
-**Login:** http://127.0.0.1:8000/login
-
-**Swagger API Documentation:** http://127.0.0.1:8000/docs
+Application: http://127.0.0.1:8000
+Registration: http://127.0.0.1:8000/register
+Login: http://127.0.0.1:8000/login
+Swagger API Documentation: http://127.0.0.1:8000/docs
 
 ## Automated Testing
 
-The project uses pytest and Playwright for automated testing.
+The project uses pytest and Playwright to test application functionality.
 
 End-to-end tests cover:
-- Existing calculator functionality
+
+- Homepage and original calculator functionality
 - Successful user registration
 - Incorrect login credentials
 - Successful login and JWT token storage
 - Client-side rejection of short passwords
+- Creating and browsing saved calculations
+- Retrieving individual calculations
+- Editing existing calculations
+- Deleting saved calculations
+- Client-side division-by-zero validation
+- User-specific calculation access
+- Unauthorized access restrictions
 
 Run the complete test suite:
 
-```powershell
 python -m pytest -q
-```
 
-**Latest confirmed local result: 96 passed, 1 skipped, 0 failed.**
+
+**Latest confirmed local test results:**
+- 99 passed
+- 1 skipped
+- 0 failed
+- 83% overall code coverage
 
 ## Docker and CI/CD
 
 Docker and Docker Compose provide a containerized application and PostgreSQL environment.
 
-GitHub Actions automates dependency installation, testing, security scanning with Trivy, and Docker image publishing to Docker Hub when the workflow succeeds.
+GitHub Actions automates:
+- Dependency installation
+- Automated testing
+- Security scanning with Trivy
+- Docker image publishing to Docker Hub
 
-**Docker Hub:** https://hub.docker.com/r/aliyahb4/is601-mod13
+The deployment workflow publishes the Module 14 Docker image after the testing and security jobs succeed.
+
+Docker Hub: https://hub.docker.com/r/aliyahb4/is601-mod14
 
 ## Repository
 
-**GitHub:** https://github.com/alb641/IS601-MOD13
+**GitHub:** https://github.com/alb641/IS601-MOD14

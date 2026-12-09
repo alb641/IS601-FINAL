@@ -1,37 +1,32 @@
-# IS601 Module 13 — Assignment Reflection
 
-**GitHub Repository:** https://github.com/alb641/IS601---MOD13
+# IS601 Module 14 — Assignment Reflection
+
+GitHub Repository: https://github.com/alb641/IS601-MOD14
 
 ## Overview
 
-Module 13 focused on extending the FastAPI Calculator application by adding JWT-based user registration and login functionality. Building on the database and authentication work from Module 12, I worked on connecting the registration and login process to PostgreSQL while ensuring passwords were securely hashed and user information was validated.
+Module 14 focused on expanding the existing FastAPI calculator application by implementing BREAD operations: Browse, Read, Edit, Add, and Delete. Building on the authentication features from Module 13, I added functionality that allows registered users to manage their saved calculations through a frontend interface.
 
-This assignment helped me better understand how the frontend, backend, database, and authentication process work together in an application.
+## What I Implemented
 
-## Implementation and Testing
+I expanded the calculator application to support all five BREAD operations. Users can create calculations, view their saved calculation history, retrieve individual calculations, edit existing calculations, and delete records.
 
-I worked on adding browser-based registration and login pages using HTML and JavaScript. The registration page collects user information and performs client-side password validation before sending the information to the backend. The login page allows users to authenticate using their username or email and password.
+I also connected these features to the existing authentication system. Each calculation is associated with the user who created it, and the backend restricts users to accessing only their own calculation records. This helps protect individual user data.
 
-On the backend, the existing registration and login API routes handle account creation and authentication. Passwords are hashed before being stored in PostgreSQL, and successful login returns a JWT access token. The login page stores that token in local storage.
+On the frontend, I added a BREAD interface that communicates with the FastAPI endpoints. I also included client-side validation for numeric inputs, supported operations, and division by zero.
 
-I also added Playwright end-to-end tests to verify the registration and login process, including successful registration, incorrect login credentials, successful login, and rejection of a short password.
+## Testing and Challenges
 
-My final local test run resulted in **96 passing tests, 1 skipped test, and 0 failures**, with 83% overall code coverage.
+One of the main challenges was integrating the new functionality without disrupting the calculator and authentication features that were already working. I wanted to build on the existing application rather than replace working components.
 
-## Challenges Encountered
+I also expanded the Playwright end-to-end tests to cover the complete BREAD workflow, including creating, viewing, editing, and deleting calculations. Additional tests verify division-by-zero validation, unauthorized access, and that users cannot retrieve another user's calculations.
 
-One important part of this assignment was making sure the new registration and login pages worked with the existing backend routes and database functionality without breaking the calculator features from previous modules.
+Another important part of testing was ensuring that the application and test suite used the correct PostgreSQL database. I configured the test environment to use the dedicated test database so that testing would not interfere with the development database.
 
-I also had to make sure the automated tests used the correct test database. My local development database and test database were separate, so I configured the environment variables before running the full test suite. This helped ensure that the tests were using the intended database rather than my regular development database.
+My final local test run resulted in 99 passing tests, 1 skipped test, and 83% overall code coverage.
 
-Another part of the assignment involved configuring GitHub Actions to publish the Module 13 Docker image. Since this was a separate repository from Module 12, I had to add the Docker Hub username and access token as repository secrets so the workflow could authenticate when publishing the image.
+## What I Learned
 
-## Reflection
+This assignment helped gain a better understanding of why access control must be enforced on the backend rather than relying only on what the frontend displays. Testing the application from the perspective of multiple users helped demonstrate the importance of keeping user records separate.
 
-This module helped me understand how the different parts of an application connect. I learned more about how information moves from a browser form to a backend API, how the backend validates and stores that information, and how JWT authentication allows users to log in securely.
-
-I also became more comfortable using automated tests to check whether new changes affect existing functionality. Getting 96 tests to pass was a good way to verify that the new registration and login features worked alongside the previous calculator functionality.
-
-Overall, Module 13 gave me more experience working with frontend forms, backend authentication, PostgreSQL, Playwright, and GitHub Actions. It also reinforced the importance of checking database configurations and testing changes before pushing them to GitHub.
-
-**GitHub Repository:** https://github.com/alb641/IS601-MOD13
+This module gave me more experience extending an existing application, testing its functionality, and maintaining the features that were already in place.
