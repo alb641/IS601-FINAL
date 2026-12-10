@@ -154,7 +154,7 @@ def test_registration_rejects_short_password(
 
 
 # ============================================================
-# Module 14: BREAD E2E Tests
+# BREAD E2E Tests
 # ============================================================
 
 def create_logged_in_test_user(page):
@@ -339,3 +339,165 @@ def test_calculations_are_private_to_each_user(
     )
 
     assert unauthorized_response.status in (401, 403)
+
+@pytest.mark.e2e
+def test_calculation_analytics_dashboard(
+    page, setup_test_database, fastapi_server
+):
+    """Verify analytics correctly summarize the logged-in user's calculations."""
+
+    token = create_logged_in_test_user(page)
+
+    headers = {
+        "Authorization": f"Bearer {token}"
+    }
+
+    # Create calculations using all four operations
+    calculations = [
+        {"a": 10, "b": 5, "type": "Add"},       # 15
+        {"a": 10, "b": 5, "type": "Add"},       # 15
+        {"a": 10, "b": 5, "type": "Subtract"},  # 5
+        {"a": 10, "b": 5, "type": "Multiply"},  # 50
+        {"a": 10, "b": 2, "type": "Divide"}     # 5
+    ]
+
+    for calculation in calculations:
+        response = page.request.post(
+            "http://127.0.0.1:8000/calculations",
+            headers=headers,
+            data=calculation
+        )
+        assert response.status == 201, response.text()
+
+    # Retrieve analytics
+    response = page.request.get(
+        "http://127.0.0.1:8000/calculations/summary",
+        headers=headers
+    )
+
+    assert response.status == 200
+    summary = response.json()
+
+    assert summary["total_calculations"] == 5
+    assert summary["average_result"] == 18
+    assert summary["most_used_operation"] == "Add"
+    assert summary["largest_result"] == 50
+    assert summary["operation_breakdown"] == {
+        "Add": 2,
+        "Subtract": 1,
+        "Multiply": 1,
+        "Divide": 1
+    }
+
+
+@pytest.mark.e2e
+def test_calculation_analytics_requires_authentication(
+    page, setup_test_database, fastapi_server
+):
+    """Verify analytics cannot be accessed without logging in."""
+
+    response = page.request.get(
+        "http://127.0.0.1:8000/calculations/summary"
+    )
+
+    assert response.status in (401, 403)
+
+@pytest.mark.e2e
+def test_calculation_analytics_empty_history(
+    page, setup_test_database, fastapi_server
+):
+    """Verify analytics handles users with no calculations."""
+
+    token = create_logged_in_test_user(page)
+
+    headers = {
+        "Authorization": f"Bearer {token}"
+    }
+
+    response = page.request.get(
+        "http://127.0.0.1:8000/calculations/summary",
+        headers=headers
+    )
+
+    assert response.status == 200
+
+    summary = response.json()
+
+    assert summary["total_calculations"] == 0
+    assert summary["average_result"] is None
+    assert summary["most_used_operation"] is None
+    assert summary["largest_result"] is None
+    assert summary["operation_breakdown"] == {
+        "Add": 0,
+        "Subtract": 0,
+        "Multiply": 0,
+        "Divide": 0
+    }
+
+# ============================================================
+# Analytics Dashboard E2E Test
+# ============================================================
+
+@pytest.mark.e2e
+def test_analytics_dashboard_displays_user_statistics(
+    page, setup_test_database, fastapi_server
+):
+    """Verify the analytics dashboard displays the logged-in user's statistics."""
+
+    token = create_logged_in_test_user(page)
+
+    headers = {
+        "Authorization": f"Bearer {token}"
+    }
+
+    # Create two calculations for the test user
+    first_calculation = page.request.post(
+        "http://127.0.0.1:8000/calculations",
+        headers=headers,
+        data={
+            "a": 10,
+            "b": 5,
+            "type": "Add"
+        }
+    )
+
+    assert first_calculation.status == 201
+
+    second_calculation = page.request.post(
+        "http://127.0.0.1:8000/calculations",
+        headers=headers,
+        data={
+            "a": 10,
+            "b": 5,
+            "type": "Multiply"
+        }
+    )
+
+    assert second_calculation.status == 201
+
+    # Open the dashboard as the authenticated user
+    page.goto("http://127.0.0.1:8000")
+
+    page.evaluate(
+        "(token) => localStorage.setItem('access_token', token)",
+        token
+    )
+
+    page.reload()
+
+    # Verify the dashboard statistics
+    expect(page.locator("#total-calculations")).to_have_text(
+        "2", timeout=10000
+    )
+
+    expect(page.locator("#average-result")).to_have_text("32.5")
+
+    expect(page.locator("#most-used-operation")).to_have_text("Add")
+
+    expect(page.locator("#largest-result")).to_have_text("50")
+
+    # Verify the operation breakdown
+    breakdown = page.locator("#operation-breakdown")
+
+    expect(breakdown).to_contain_text("Add")
+    expect(breakdown).to_contain_text("Multiply")

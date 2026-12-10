@@ -2,9 +2,9 @@ name: CI/CD
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, final-project ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, final-project ]
 
 jobs:
   test:
@@ -79,7 +79,7 @@ jobs:
   
   deploy:
     needs: security
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/final-project'
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -96,7 +96,7 @@ jobs:
         with:
           push: true
           tags: |
-            aliyahb4/is601-mod14:latest
-            aliyahb4/is601-mod14:${{ github.sha }}
+            aliyahb4/is601-final:latest
+            aliyahb4/is601-final:${{ github.sha }}
           platforms: linux/amd64,linux/arm64
           cache-to: type=inline,mode=max
