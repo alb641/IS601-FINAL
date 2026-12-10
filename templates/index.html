@@ -87,6 +87,67 @@
                 font-size: 12px;
             }
         }
+#analytics-dashboard {
+    max-width: 1000px;
+    margin: 50px auto;
+    padding: 25px;
+    text-align: center;
+}
+
+.analytics-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.analytics-card {
+    background: #f4f7fb;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.analytics-card h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.analytics-card p {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 0;
+}
+
+#analytics-table {
+    width: 100%;
+    max-width: 600px;
+    margin: 20px auto;
+    border-collapse: collapse;
+}
+
+#analytics-table th,
+#analytics-table td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+#analytics-table th {
+    background: #f0f3f7;
+}
+
+@media (max-width: 600px) {
+    #analytics-dashboard {
+        padding: 15px;
+    }
+
+    .analytics-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
     </style>
 </head>
 
@@ -218,6 +279,48 @@
         </table>
 
     </section>
+
+
+    <!-- Final Project: Calculation Analytics Dashboard -->
+    <section id="analytics-dashboard">
+        <h2>My Calculation Analytics</h2>
+        <p id="analytics-message">Your calculation statistics will appear here.</p>
+
+        <div class="analytics-stats">
+            <div class="analytics-card">
+                <h3>Total Calculations</h3>
+                <p id="total-calculations">--</p>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Average Result</h3>
+                <p id="average-result">--</p>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Most Used Operation</h3>
+                <p id="most-used-operation">--</p>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Largest Result</h3>
+                <p id="largest-result">--</p>
+            </div>
+        </div>
+
+        <h3>Operation Breakdown</h3>
+        <table id="analytics-table">
+            <thead>
+                <tr>
+                    <th>Operation</th>
+                    <th>Number of Calculations</th>
+                </tr>
+            </thead>
+            <tbody id="operation-breakdown">
+            </tbody>
+        </table>
+    </section>
+
 
     <!-- Module 14: Authenticated Calculation BREAD Operations -->
     <script>
@@ -376,6 +479,55 @@
             }
         }
 
+        async function loadAnalytics() {
+
+            const analyticsMessage =
+                document.getElementById("analytics-message");
+
+            try {
+
+                const summary = await apiRequest("/calculations/summary");
+
+                document.getElementById("total-calculations").textContent =
+                    summary.total_calculations;
+
+                document.getElementById("average-result").textContent =
+                    summary.average_result ?? "N/A";
+
+                document.getElementById("most-used-operation").textContent =
+                    summary.most_used_operation ?? "N/A";
+
+                document.getElementById("largest-result").textContent =
+                    summary.largest_result ?? "N/A";
+
+                const breakdown =
+                    document.getElementById("operation-breakdown");
+
+                breakdown.replaceChildren();
+
+                Object.entries(summary.operation_breakdown).forEach(
+                    ([operation, count]) => {
+
+                        const row = breakdown.insertRow();
+
+                        row.insertCell().textContent = operation;
+                        row.insertCell().textContent = count;
+
+                    }
+                );
+
+                analyticsMessage.textContent =
+                    "Analytics updated successfully.";
+
+            } catch (error) {
+
+                analyticsMessage.textContent =
+                    "Unable to load analytics: " + error.message;
+
+            }
+        }
+
+
         // READ: Retrieve an individual calculation
         async function viewCalculation(id) {
 
@@ -517,6 +669,8 @@
                 resetCalculationForm();
 
                 await loadCalculations();
+                await loadAnalytics();
+                await loadAnalytics();
 
             } catch (error) {
 
@@ -568,6 +722,7 @@
         if (localStorage.getItem("access_token")) {
 
             loadCalculations();
+            loadAnalytics();
 
         } else {
 

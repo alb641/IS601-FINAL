@@ -1,13 +1,12 @@
-
-# IS601 Module 14 — FastAPI Calculator BREAD Operations
+# IS601 Final Project — FastAPI Calculator with Calculation Analytics Dashboard
 
 ## Project Overview
 
-Module 14 extends the FastAPI Calculator application by implementing full BREAD (Browse, Read, Edit, Add, Delete) functionality for authenticated users.
+This project extends the FastAPI Calculator application by implementing full BREAD (Browse, Read, Edit, Add, Delete) functionality for authenticated users and introducing a Calculation Analytics Dashboard.
 
-Building on the registration and JWT authentication functionality from Module 13, this module allows users to create and manage their own saved calculations through a browser-based interface.
+Building on the registration and JWT authentication functionality, the application allows users to create, manage, and analyze their saved calculations through a browser-based interface.
 
-The application uses FastAPI, PostgreSQL, SQLAlchemy, and JWT authentication to ensure calculations are stored and accessed according to the logged-in user.
+The application uses FastAPI, PostgreSQL, SQLAlchemy, and JWT authentication to ensure calculations are securely stored and accessed according to the logged-in user.
 
 ## Technologies Used
 
@@ -53,7 +52,7 @@ Incorrect login credentials return an HTTP 401 response.
 
 ### Calculator Functionality
 
-The application retains its original calculator operations:
+The application supports four calculator operations:
 
 - Addition
 - Subtraction
@@ -66,11 +65,11 @@ Authenticated users can manage their saved calculations through the browser inte
 
 The application supports all five BREAD operations:
 
-- **Browse:** View the logged-in user's saved calculation history.
-- **Read:** Retrieve and display an individual calculation.
-- **Edit:** Update an existing calculation and recalculate its result.
-- **Add:** Create and save a new calculation.
-- **Delete:** Remove a saved calculation.
+- Browse: View the logged-in user's saved calculation history.
+- Read: Retrieve and display an individual calculation.
+- Edit: Update an existing calculation and recalculate its result.
+- Add: Create and save a new calculation.
+- Delete: Remove a saved calculation.
 
 The calculation interface includes number inputs, an operation selector, calculation history, and individual View, Edit, and Delete actions.
 
@@ -90,12 +89,32 @@ SQLAlchemy models manage user and calculation records, while PostgreSQL stores a
 
 Calculation records include the input values, operation, result, creation timestamp, and associated user.
 
+### Calculation Analytics Dashboard
+
+The final project introduces an authenticated Calculation Analytics Dashboard that summarizes the logged-in user's calculation history.
+
+The dashboard displays:
+
+- Total Calculations: Number of calculations completed.
+- Average Result: Average of the user's saved calculation results.
+- Most Used Operation: The operation used most frequently.
+- Largest Result: Highest saved calculation result.
+- Operation Breakdown: Number of Add, Subtract, Multiply, and Divide calculations.
+
+The analytics endpoint retrieves calculations belonging to the authenticated user and generates the statistics.
+
+API endpoint: 'GET /calculations/summary'
+
+The dashboard refreshes automatically after calculations are created, edited, or deleted.
+
+The dashboard also handles users with no saved calculation history.
+
 ## Installation and Setup
 
 ### 1. Clone the Repository
 
-git clone https://github.com/alb641/IS601-MOD14.git
-cd IS601-MOD14
+git clone https://github.com/alb641/IS601-FINAL.git
+cd IS601-FINAL
 
 
 ### 2. Create a Virtual Environment
@@ -108,6 +127,7 @@ python -m venv venv
 
 ### 3. Install Dependencies
 
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 
 
@@ -119,11 +139,11 @@ Configure the following environment variables:
 - `TEST_DATABASE_URL`
 - `SECRET_KEY`
 
-Use a dedicated test database for automated testing. Keep '.env' and all secret values out of version control.
+Use a dedicated test database for automated testing. Keep `.env` and all secret values out of version control.
 
 ### 5. Start PostgreSQL
 
-Start the PostgreSQL service using the Docker Compose configuration appropriate for your local environment.
+Start the PostgreSQL service using the Docker Compose configuration:
 
 docker compose up -d
 
@@ -132,9 +152,13 @@ docker compose up -d
 
 python -m uvicorn main:app --reload
 
+
 Application: http://127.0.0.1:8000
+
 Registration: http://127.0.0.1:8000/register
+
 Login: http://127.0.0.1:8000/login
+
 Swagger API Documentation: http://127.0.0.1:8000/docs
 
 ## Automated Testing
@@ -155,32 +179,22 @@ End-to-end tests cover:
 - Client-side division-by-zero validation
 - User-specific calculation access
 - Unauthorized access restrictions
+- Analytics dashboard statistics
+- Analytics dashboard authentication
+- Empty calculation history
+- Automatic analytics updates after calculation changes
 
 Run the complete test suite:
 
-python -m pytest -q
+python -m pytest -v
 
 
 **Latest confirmed local test results:**
-- 99 passed
+
+- 103 passed
 - 1 skipped
 - 0 failed
-- 83% overall code coverage
+- 1 warning
 
 ## Docker and CI/CD
 
-Docker and Docker Compose provide a containerized application and PostgreSQL environment.
-
-GitHub Actions automates:
-- Dependency installation
-- Automated testing
-- Security scanning with Trivy
-- Docker image publishing to Docker Hub
-
-The deployment workflow publishes the Module 14 Docker image after the testing and security jobs succeed.
-
-Docker Hub: https://hub.docker.com/r/aliyahb4/is601-mod14
-
-## Repository
-
-**GitHub:** https://github.com/alb641/IS601-MOD14

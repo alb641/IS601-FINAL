@@ -47,6 +47,51 @@ def create_calculation(
         )
 
 
+@router.get("/summary")
+def get_calculation_summary(
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_active_user)
+):
+    """Return analytics for the logged-in user's calculations."""
+
+    calculations = (
+        db.query(Calculation)
+        .filter(Calculation.user_id == current_user.id)
+        .all()
+    )
+
+    operation_breakdown = {
+        "Add": 0,
+        "Subtract": 0,
+        "Multiply": 0,
+        "Divide": 0
+    }
+
+    for calculation in calculations:
+        if calculation.type in operation_breakdown:
+            operation_breakdown[calculation.type] += 1
+
+    results = [
+        calculation.result
+        for calculation in calculations
+        if calculation.result is not None
+    ]
+
+    most_used_operation = (
+        max(operation_breakdown, key=operation_breakdown.get)
+        if calculations else None
+    )
+
+    return {
+        "total_calculations": len(calculations),
+        "average_result": round(sum(results) / len(results), 2)
+            if results else None,
+        "most_used_operation": most_used_operation,
+        "largest_result": max(results) if results else None,
+        "operation_breakdown": operation_breakdown
+    }
+
+
 @router.get("", response_model=list[CalculationRead])
 def list_calculations(
     db: Session = Depends(get_db),

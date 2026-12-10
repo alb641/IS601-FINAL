@@ -1,32 +1,29 @@
+# IS601 Final Project — Reflection
 
-# IS601 Module 14 — Assignment Reflection
-
-GitHub Repository: https://github.com/alb641/IS601-MOD14
+GitHub Repository: https://github.com/alb641/IS601-FINAL
 
 ## Overview
 
-Module 14 focused on expanding the existing FastAPI calculator application by implementing BREAD operations: Browse, Read, Edit, Add, and Delete. Building on the authentication features from Module 13, I added functionality that allows registered users to manage their saved calculations through a frontend interface.
+For my IS601 Final Project, I extended my existing FastAPI calculator application by developing a Calculation Analytics Dashboard. The goal was to build on the application's existing authentication and calculation management features while introducing a new way for users to understand their calculation activity.
 
 ## What I Implemented
 
-I expanded the calculator application to support all five BREAD operations. Users can create calculations, view their saved calculation history, retrieve individual calculations, edit existing calculations, and delete records.
+I developed an analytics endpoint that retrieves calculation statistics for the authenticated user. The dashboard displays the total number of calculations, average result, most-used operation, largest result, and a breakdown of Add, Subtract, Multiply, and Divide operations.
 
-I also connected these features to the existing authentication system. Each calculation is associated with the user who created it, and the backend restricts users to accessing only their own calculation records. This helps protect individual user data.
+I integrated the dashboard into the existing frontend and connected it to the backend API. The statistics refresh when calculations are created, edited, or deleted. I also accounted for users with no calculation history so that the dashboard displays appropriate empty-state values.
 
-On the frontend, I added a BREAD interface that communicates with the FastAPI endpoints. I also included client-side validation for numeric inputs, supported operations, and division by zero.
+In addition to the feature itself, I updated the GitHub Actions workflow to support the final project repository and Docker Hub image. The workflow runs automated tests, builds and scans the Docker image, and deploys the image to Docker Hub.
 
 ## Testing and Challenges
 
-One of the main challenges was integrating the new functionality without disrupting the calculator and authentication features that were already working. I wanted to build on the existing application rather than replace working components.
+One of the main challenges was adding the analytics functionality without disrupting the calculator, authentication, or existing BREAD operations. I focused on preserving the working application and extending it with the new feature.
 
-I also expanded the Playwright end-to-end tests to cover the complete BREAD workflow, including creating, viewing, editing, and deleting calculations. Additional tests verify division-by-zero validation, unauthorized access, and that users cannot retrieve another user's calculations.
-
-Another important part of testing was ensuring that the application and test suite used the correct PostgreSQL database. I configured the test environment to use the dedicated test database so that testing would not interfere with the development database.
-
-My final local test run resulted in 99 passing tests, 1 skipped test, and 83% overall code coverage.
+Testing was important throughout development. I added tests for the analytics endpoint, authentication requirements, empty calculation history, and the dashboard's frontend display. The final local test run completed with **103 passing tests, 1 skipped test, and 0 failures**.
 
 ## What I Learned
 
-This assignment helped gain a better understanding of why access control must be enforced on the backend rather than relying only on what the frontend displays. Testing the application from the perspective of multiple users helped demonstrate the importance of keeping user records separate.
+I learned the importance of testing beyond whether a feature works under normal conditions. Authentication, empty data, asynchronous frontend behavior, and integration with existing functionality all need to be considered.
 
-This module gave me more experience extending an existing application, testing its functionality, and maintaining the features that were already in place.
+Another important takeaway was the value of maintaining a separate project repository and deployment workflow. This allowed me to develop the final project independently while keeping the original Module 14 assignment intact.
+
+Overall, this project gave me an opportunity to apply the concepts covered throughout IS601 to a more complete application, while improving my experience with feature development, automated testing, version control, and CI/CD.
