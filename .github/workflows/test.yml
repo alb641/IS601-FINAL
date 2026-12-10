@@ -2,9 +2,9 @@ name: CI/CD
 
 on:
   push:
-    branches: [ main, final-project ]
+    branches: [ main ]
   pull_request:
-    branches: [ main, final-project ]
+    branches: [ main ]
 
 jobs:
   test:
@@ -79,7 +79,7 @@ jobs:
   
   deploy:
     needs: security
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/final-project'
+    if: github.ref == 'refs/heads/main' 
     runs-on: ubuntu-latest
     environment: production
     steps:
