@@ -229,6 +229,12 @@ def test_bread_create_read_update_delete(
     # EDIT: Change the calculation
     row.get_by_role("button", name="Edit").click()
 
+    # Wait for the existing calculation to finish loading
+    expect(page.locator("#bread-message")).to_have_text(
+        "Editing selected calculation.",
+        timeout=10000
+    )
+
     page.fill("#bread-b", "10")
     page.select_option("#bread-type", "Multiply")
     page.click("#save-calculation")
